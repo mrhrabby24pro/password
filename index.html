@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>SecureVault — Personal Encrypted Password & Credential Manager</title>
+
+  <!-- Google Fonts: Poppins (English) & SolaimanLipi (Bangla) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://fonts.mateen.me/SolaimanLipi/stylesheet.css" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --font-stack: 'Poppins', 'SolaimanLipi', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      font-family: var(--font-stack);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Hide scrollbar for horizontal category pills on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth animations */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .mono-secret {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-4 left-4 sm:left-auto sm:right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 flex items-center justify-center sm:justify-start">
+    <div class="bg-slate-800 border border-slate-700 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-medium">
+      <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span id="toast-msg">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- ==================== AUTH & WELCOME OVERLAY ==================== -->
+  <div id="auth-screen" class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+    <!-- Decorative Background Glows -->
+    <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] sm:w-[540px] h-[340px] sm:h-[540px] bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-10 right-10 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- Top Language Switcher -->
+    <div class="w-full max-w-md flex justify-end mb-4 z-10">
+      <button onclick="toggleLanguage()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 hover:border-slate-700 text-xs font-medium text-slate-300 transition">
+        <i data-lucide="languages" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span id="auth-lang-label">EN | বাংলা</span>
+      </button>
+    </div>
+
+    <!-- STEP 1: BENGALI GREETING / WELCOME CARD -->
+    <div id="welcome-card" class="w-full max-w-md bg-slate-900/90 border border-slate-800/90 rounded-3xl p-7 sm:p-9 shadow-2xl text-center relative z-10 animate-fade-up">
+      <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center shadow-lg shadow-emerald-950/50">
+        <i data-lucide="shield-check" class="w-8 h-8 text-emerald-400"></i>
+      </div>
+
+      <p class="text-emerald-400 text-xl sm:text-2xl font-semibold tracking-wide mb-2">
+        আসসালামু আলাইকুম
+      </p>
+      <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2.5 leading-snug">
+        কেমন আছেন ভাই?
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg mb-7">
+        চলেন শুরু করি।
+      </p>
+
+      <button onclick="proceedToLogin()" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 active:scale-[0.99] text-slate-950 font-bold text-base sm:text-lg shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+        <span>শুরু করি</span>
+        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+      </button>
+
+      <div class="mt-6 pt-5 border-t border-slate-800/80 flex items-center justify-center gap-2 text-xs text-slate-400">
+        <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span data-i18n="offlineBadge">AES-256 Encrypted • 100% Offline Local Vault</span>
+      </div>
+    </div>
+
+    <!-- STEP 2: LOGIN / MASTER PASSWORD SETUP CARD -->
+    <div id="login-card" class="hidden w-full max-w-md bg-slate-900/90 border border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl relative z-10 animate-fade-up">
+      <div class="flex items-center justify-between mb-6">
+        <button onclick="backToWelcome()" title="Back" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-slate-200 bg-slate-800/70 hover:bg-slate-800 px-3 py-1.5 rounded-lg transition cursor-pointer">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span data-i18n="backBtn">Back</span>
+        </button>
+
+        <div class="flex items-center gap-1.5 text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+          <span>AES-256</span>
+        </div>
+      </div>
+
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+          <i data-lucide="key-round" class="w-6 h-6 text-emerald-400"></i>
+        </div>
+        <h2 id="auth-title" class="text-xl sm:text-2xl font-bold text-white">Unlock SecureVault</h2>
+        <p id="auth-subtitle" class="text-slate-400 text-xs sm:text-sm mt-1">Enter your Master Password to decrypt your vault.</p>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5" data-i18n="masterPassLabel">Master Password</label>
+          <div class="relative">
+            <input id="master-password" type="password" required minlength="4" placeholder="••••••••••••"
+              class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl px-4 py-3 pr-11 text-sm text-white placeholder-slate-600 outline-none transition" />
+            <button type="button" onclick="toggleInputVisibility('master-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-1">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Confirm Master Password (Only visible during first-time setup) -->
+        <div id="confirm-pass-group" class="hidden">
+          <label class="block text-xs font-medium text-slate-300 mb-1.5" data-i18n="confirmPassLabel">Confirm Master Password</label>
+          <div class="relative">
+            <input id="confirm-password" type="password" placeholder="••••••••••••"
+              class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl px-4 py-3 pr-11 text-sm text-white placeholder-slate-600 outline-none transition" />
+            <button type="button" onclick="toggleInputVisibility('confirm-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-1">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p class="text-[11px] text-amber-400/90 mt-2 flex items-start gap-1.5 leading-relaxed">
+            <i data-lucide="alert-triangle" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i>
+            <span data-i18n="masterWarning">Remember this password! Because your data is encrypted locally, there is no "Forgot Password" reset.</span>
+          </p>
+        </div>
+
+        <p id="auth-error" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2 text-center"></p>
+
+        <button type="submit" id="auth-submit-btn" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-semibold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+          <i data-lucide="unlock" class="w-4 h-4"></i>
+          <span id="auth-btn-text">Unlock Vault</span>
+        </button>
+      </form>
+
+      <!-- Restore from Backup option on Login Screen -->
+      <div class="mt-6 pt-5 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+        <span data-i18n="haveBackupText">Have an encrypted backup file?</span>
+        <label class="text-emerald-400 hover:text-emerald-300 font-medium cursor-pointer inline-flex items-center gap-1">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span data-i18n="restoreBackupBtn">Restore Backup</span>
+          <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN VAULT DASHBOARD ==================== -->
+  <div id="vault-screen" class="hidden flex-1 flex flex-col">
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-30 glass-panel border-b border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-base sm:text-lg text-white tracking-tight">SecureVault</span>
+              <span id="item-count-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-emerald-400">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Header Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+          <!-- Language Toggle -->
+          <button onclick="toggleLanguage()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 transition cursor-pointer" title="Switch Language">
+            <i data-lucide="languages" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span id="dash-lang-label">EN | বাংলা</span>
+          </button>
+
+          <!-- Password Generator Trigger -->
+          <button onclick="openGenModal()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 transition cursor-pointer" title="Password Generator">
+            <i data-lucide="wand-2" class="w-4 h-4 text-indigo-400"></i>
+            <span class="hidden md:inline" data-i18n="generatorBtn">Generator</span>
+          </button>
+
+          <!-- Export Backup -->
+          <button onclick="exportBackup()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 transition cursor-pointer" title="Download Encrypted Backup">
+            <i data-lucide="download" class="w-4 h-4 text-sky-400"></i>
+            <span class="hidden md:inline" data-i18n="backupBtn">Backup</span>
+          </button>
+
+          <!-- Import Restore -->
+          <label class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-200 transition cursor-pointer" title="Restore Encrypted Backup">
+            <i data-lucide="upload" class="w-4 h-4 text-amber-400"></i>
+            <span class="hidden md:inline" data-i18n="restoreBtn">Restore</span>
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+
+          <!-- Lock Vault -->
+          <button onclick="lockVault()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs font-semibold text-rose-300 transition cursor-pointer">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline" data-i18n="lockBtn">Lock</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 sm:pb-10">
+      <!-- Search & Add Bar -->
+      <div class="flex flex-col sm:flex-row gap-3 mb-5">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="search-input" type="text" oninput="renderVault()" data-i18n-placeholder="searchPlaceholder"
+            placeholder="Search by title, username, email, or notes..."
+            class="w-full bg-slate-900/90 border border-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
+        </div>
+
+        <button onclick="openEntryModal()" class="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-semibold text-sm shadow-lg shadow-emerald-500/15 transition shrink-0 cursor-pointer">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span data-i18n="addNewBtn">Add New</span>
+        </button>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Vault Grid -->
+      <div id="vault-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Cards rendered dynamically -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden text-center py-16 px-4 bg-slate-900/40 border border-dashed border-slate-800 rounded-3xl">
+        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-slate-800/80 flex items-center justify-center text-slate-400">
+          <i data-lucide="folder-key" class="w-7 h-7"></i>
+        </div>
+        <h3 class="text-base sm:text-lg font-semibold text-slate-200 mb-1" data-i18n="emptyTitle">Your vault is empty</h3>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-sm mx-auto mb-5" data-i18n="emptyDesc">
+          Add your first login, banking PIN, or secure note. Everything stays encrypted on your device.
+        </p>
+        <button onclick="openEntryModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition cursor-pointer">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span data-i18n="addFirstBtn">Add First Credential</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Mobile Floating Action Button (FAB) -->
+    <button onclick="openEntryModal()" aria-label="Add New Credential"
+      class="sm:hidden fixed bottom-5 right-5 z-30 w-14 h-14 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 shadow-xl shadow-emerald-950/80 flex items-center justify-center transition">
+      <i data-lucide="plus" class="w-6 h-6"></i>
+    </button>
+  </div>
+
+  <!-- ==================== ADD / EDIT CREDENTIAL MODAL ==================== -->
+  <div id="entry-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto animate-fade-up">
+      <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-800">
+        <h3 id="entry-modal-title" class="text-lg font-bold text-white" data-i18n="modalAddTitle">Add Credential</h3>
+        <button onclick="closeEntryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="entry-form" onsubmit="saveEntry(event)" class="space-y-4">
+        <input type="hidden" id="entry-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1" data-i18n="fieldTitle">Service / Title *</label>
+            <input id="entry-title" type="text" required placeholder="e.g. Gmail, Facebook, Bank"
+              class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1" data-i18n="fieldCategory">Category</label>
+            <select id="entry-category" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+              <option value="Social">Social Media</option>
+              <option value="Banking">Banking & Finance</option>
+              <option value="Email">Email</option>
+              <option value="Work">Work & Hosting</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1" data-i18n="fieldUsername">Username / Email / Phone</label>
+          <input id="entry-username" type="text" placeholder="username@example.com"
+            class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-medium text-slate-300" data-i18n="fieldPassword">Password / PIN</label>
+            <button type="button" onclick="fillGeneratedPassword()" class="text-[11px] font-medium text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1 cursor-pointer">
+              <i data-lucide="sparkles" class="w-3 h-3"></i>
+              <span data-i18n="autoGenerate">Generate Strong</span>
+            </button>
+          </div>
+          <div class="relative">
+            <input id="entry-password" type="password" placeholder="••••••••••••"
+              class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 pr-10 text-sm text-white mono-secret outline-none" />
+            <button type="button" onclick="toggleInputVisibility('entry-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1" data-i18n="fieldUrl">Website URL (Optional)</label>
+          <input id="entry-url" type="text" placeholder="https://example.com"
+            class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1" data-i18n="fieldNotes">Secure Notes / Recovery Codes</label>
+          <textarea id="entry-notes" rows="3" placeholder="2FA backup codes, security questions, PINs..."
+            class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none resize-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeEntryModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition cursor-pointer" data-i18n="cancelBtn">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-semibold shadow-lg shadow-emerald-500/20 transition cursor-pointer" data-i18n="saveBtn">
+            Save Encrypted
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== PASSWORD GENERATOR MODAL ==================== -->
+  <div id="gen-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-800">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="wand-2" class="w-5 h-5 text-indigo-400"></i>
+          <span data-i18n="genModalTitle">Password Generator</span>
+        </h3>
+        <button onclick="closeGenModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 mb-4 flex items-center justify-between gap-2">
+        <span id="gen-output" class="mono-secret text-sm sm:text-base text-emerald-400 break-all select-all"></span>
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="generateNewPassword()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Regenerate">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+          <button onclick="copyGenerated()" class="p-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 transition" title="Copy">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-4 mb-5">
+        <div>
+          <div class="flex justify-between text-xs font-medium text-slate-300 mb-1.5">
+            <span data-i18n="passLength">Password Length</span>
+            <span id="gen-len-val" class="text-emerald-400 font-bold">16</span>
+          </div>
+          <input id="gen-length" type="range" min="8" max="32" value="16" oninput="generateNewPassword()"
+            class="w-full accent-emerald-500 cursor-pointer" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs text-slate-300">
+          <label class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3 py-2.5 rounded-xl cursor-pointer">
+            <input id="gen-upper" type="checkbox" checked onchange="generateNewPassword()" class="accent-emerald-500 rounded" />
+            <span>Uppercase (A-Z)</span>
+          </label>
+          <label class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3 py-2.5 rounded-xl cursor-pointer">
+            <input id="gen-lower" type="checkbox" checked onchange="generateNewPassword()" class="accent-emerald-500 rounded" />
+            <span>Lowercase (a-z)</span>
+          </label>
+          <label class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3 py-2.5 rounded-xl cursor-pointer">
+            <input id="gen-numbers" type="checkbox" checked onchange="generateNewPassword()" class="accent-emerald-500 rounded" />
+            <span>Numbers (0-9)</span>
+          </label>
+          <label class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-3 py-2.5 rounded-xl cursor-pointer">
+            <input id="gen-symbols" type="checkbox" checked onchange="generateNewPassword()" class="accent-emerald-500 rounded" />
+            <span>Symbols (!@#$)</span>
+          </label>
+        </div>
+      </div>
+
+      <button onclick="copyGenerated(); closeGenModal();" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition cursor-pointer" data-i18n="copyAndClose">
+        Copy Password & Close
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT (AES-256 CRYPTO + APP LOGIC) ==================== -->
+  <script>
+    // ---------- STATE & STORAGE KEYS ----------
+    const STORAGE_VAULT_KEY = 'securevault_encrypted_data_v1';
+    const STORAGE_LANG_KEY = 'securevault_lang_v1';
+
+    let currentLang = localStorage.getItem(STORAGE_LANG_KEY) || 'en';
+    let masterPasswordCache = null;
+    let vaultItems = [];
+    let selectedCategory = 'All';
+
+    // ---------- BILINGUAL DICTIONARY (EN Primary, BN Secondary) ----------
+    const i18n = {
+      en: {
+        offlineBadge: 'AES-256 Encrypted • 100% Offline Local Vault',
+        backBtn: 'Back',
+        setupTitle: 'Create Your Master Vault',
+        setupSubtitle: 'Set a strong Master Password to encrypt all your credentials.',
+        unlockTitle: 'Unlock SecureVault',
+        unlockSubtitle: 'Enter your Master Password to decrypt your vault.',
+        masterPassLabel: 'Master Password',
+        confirmPassLabel: 'Confirm Master Password',
+        masterWarning: 'Remember this password! Because your data is encrypted locally, there is no "Forgot Password" reset.',
+        createVaultBtn: 'Create & Open Vault',
+        unlockVaultBtn: 'Unlock Vault',
+        haveBackupText: 'Have an encrypted backup file?',
+        restoreBackupBtn: 'Restore Backup',
+        generatorBtn: 'Generator',
+        backupBtn: 'Backup',
+        restoreBtn: 'Restore',
+        lockBtn: 'Lock',
+        searchPlaceholder: 'Search by title, username, email, or notes...',
+        addNewBtn: 'Add New',
+        emptyTitle: 'Your vault is empty',
+        emptyDesc: 'Add your first login, banking PIN, or secure note. Everything stays encrypted on your device.',
+        addFirstBtn: 'Add First Credential',
+        modalAddTitle: 'Add Credential',
+        modalEditTitle: 'Edit Credential',
+        fieldTitle: 'Service / Title *',
+        fieldCategory: 'Category',
+        fieldUsername: 'Username / Email / Phone',
+        fieldPassword: 'Password / PIN',
+        autoGenerate: 'Generate Strong',
+        fieldUrl: 'Website URL (Optional)',
+        fieldNotes: 'Secure Notes / Recovery Codes',
+        cancelBtn: 'Cancel',
+        saveBtn: 'Save Encrypted',
+        genModalTitle: 'Password Generator',
+        passLength: 'Password Length',
+        copyAndClose: 'Copy Password & Close',
+        catAll: 'All',
+        catSocial: 'Social Media',
+        catBanking: 'Banking',
+        catEmail: 'Email',
+        catWork: 'Work',
+        catShopping: 'Shopping',
+        catOther: 'Other',
+        copiedToast: 'Copied to clipboard!',
+        savedToast: 'Encrypted & saved securely!',
+        deletedToast: 'Entry removed from vault.',
+        backupExported: 'Encrypted backup downloaded!',
+        backupRestored: 'Vault restored successfully!',
+        wrongPassErr: 'Incorrect Master Password or corrupted vault data.',
+        mismatchErr: 'Passwords do not match.',
+        confirmDelete: 'Delete this credential permanently?'
+      },
+      bn: {
+        offlineBadge: 'AES-256 এনক্রিপ্টেড • ১০০% অফলাইন লোকাল ভল্ট',
+        backBtn: 'পেছনে যান',
+        setupTitle: 'নতুন মাস্টার ভল্ট তৈরি করুন',
+        setupSubtitle: 'আপনার সব পাসওয়ার্ড সুরক্ষিত রাখতে একটি শক্তিশালী মাস্টার পাসওয়ার্ড দিন।',
+        unlockTitle: 'ভল্ট আনলক করুন',
+        unlockSubtitle: 'আপনার সংরক্ষিত তথ্য দেখতে মাস্টার পাসওয়ার্ড দিন।',
+        masterPassLabel: 'মাস্টার পাসওয়ার্ড',
+        confirmPassLabel: 'পাসওয়ার্ডটি নিশ্চিত করুন',
+        masterWarning: 'পাসওয়ার্ডটি অবশ্যই মনে রাখবেন! লোকাল এনক্রিপশনের কারণে পাসওয়ার্ড ভুলে গেলে রিসেট করা সম্ভব নয়।',
+        createVaultBtn: 'ভল্ট তৈরি ও চালু করুন',
+        unlockVaultBtn: 'ভল্ট খুলুন',
+        haveBackupText: 'আগের ব্যাকআপ ফাইল আছে?',
+        restoreBackupBtn: 'রিস্টোর করুন',
+        generatorBtn: 'জেনারেটর',
+        backupBtn: 'ব্যাকআপ',
+        restoreBtn: 'রিস্টোর',
+        lockBtn: 'লক',
+        searchPlaceholder: 'নাম, ইউজারনেম, ইমেইল বা নোট দিয়ে খুঁজুন...',
+        addNewBtn: 'নতুন যোগ করুন',
+        emptyTitle: 'আপনার ভল্ট এখনো খালি',
+        emptyDesc: 'আপনার প্রথম পাসওয়ার্ড, ব্যাংক পিন বা গোপন নোট যোগ করুন। সব তথ্য আপনার ডিভাইসে এনক্রিপ্টেড থাকবে।',
+        addFirstBtn: 'প্রথম তথ্য যোগ করুন',
+        modalAddTitle: 'নতুন তথ্য যোগ করুন',
+        modalEditTitle: 'তথ্য সম্পাদনা করুন',
+        fieldTitle: 'সার্ভিস / শিরোনাম *',
+        fieldCategory: 'ক্যাটাগরি',
+        fieldUsername: 'ইউজারনেম / ইমেইল / ফোন',
+        fieldPassword: 'পাসওয়ার্ড / পিন',
+        autoGenerate: 'শক্তিশালী পাসওয়ার্ড তৈরি',
+        fieldUrl: 'ওয়েবসাইট লিংক (ঐচ্ছিক)',
+        fieldNotes: 'গোপন নোট / রিকভারি কোড',
+        cancelBtn: 'বাতিল',
+        saveBtn: 'এনক্রিপ্ট করে সেভ করুন',
+        genModalTitle: 'পাসওয়ার্ড জেনারেটর',
+        passLength: 'পাসওয়ার্ডের দৈর্ঘ্য',
+        copyAndClose: 'কপি করে বন্ধ করুন',
+        catAll: 'সবগুলো',
+        catSocial: 'সোশ্যাল মিডিয়া',
+        catBanking: 'ব্যাংকিং',
+        catEmail: 'ইমেইল',
+        catWork: 'অফিস ও ওয়েব',
+        catShopping: 'শপিং',
+        catOther: 'অন্যান্য',
+        copiedToast: 'ক্লিপবোর্ডে কপি হয়েছে!',
+        savedToast: 'এনক্রিপ্ট করে নিরাপদে সেভ হয়েছে!',
+        deletedToast: 'তথ্যটি মুছে ফেলা হয়েছে।',
+        backupExported: 'এনক্রিপ্টেড ব্যাকআপ ডাউনলোড হয়েছে!',
+        backupRestored: 'ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!',
+        wrongPassErr: 'মাস্টার পাসওয়ার্ড ভুল হয়েছে। আবার চেষ্টা করুন।',
+        mismatchErr: 'দুটি পাসওয়ার্ড এক হয়নি।',
+        confirmDelete: 'আপনি কি নিশ্চিতভাবে এই তথ্যটি মুছে ফেলতে চান?'
+      }
+    };
+
+    function t(key) {
+      return i18n[currentLang]?.[key] || i18n.en[key] || key;
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        el.placeholder = t(key);
+      });
+
+      const hasVault = !!localStorage.getItem(STORAGE_VAULT_KEY);
+      document.getElementById('auth-title').textContent = hasVault ? t('unlockTitle') : t('setupTitle');
+      document.getElementById('auth-subtitle').textContent = hasVault ? t('unlockSubtitle') : t('setupSubtitle');
+      document.getElementById('auth-btn-text').textContent = hasVault ? t('unlockVaultBtn') : t('createVaultBtn');
+
+      const langText = currentLang === 'en' ? 'EN | বাংলা' : 'বাংলা | EN';
+      document.getElementById('auth-lang-label').textContent = langText;
+      document.getElementById('dash-lang-label').textContent = langText;
+
+      renderCategories();
+      if (!document.getElementById('vault-screen').classList.contains('hidden')) {
+        renderVault();
+      }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'bn' : 'en';
+      localStorage.setItem(STORAGE_LANG_KEY, currentLang);
+      applyTranslations();
+    }
+
+    // ---------- WELCOME -> LOGIN NAVIGATION ----------
+    function proceedToLogin() {
+      document.getElementById('welcome-card').classList.add('hidden');
+      const loginCard = document.getElementById('login-card');
+      loginCard.classList.remove('hidden');
+      setupAuthMode();
+      setTimeout(() => document.getElementById('master-password').focus(), 100);
+    }
+
+    function backToWelcome() {
+      document.getElementById('login-card').classList.add('hidden');
+      document.getElementById('welcome-card').classList.remove('hidden');
+      document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    function setupAuthMode() {
+      const hasVault = !!localStorage.getItem(STORAGE_VAULT_KEY);
+      const confirmGroup = document.getElementById('confirm-pass-group');
+      const confirmInput = document.getElementById('confirm-password');
+
+      if (hasVault) {
+        confirmGroup.classList.add('hidden');
+        confirmInput.removeAttribute('required');
+      } else {
+        confirmGroup.classList.remove('hidden');
+        confirmInput.setAttribute('required', 'true');
+      }
+      applyTranslations();
+    }
+
+    // ---------- WEB CRYPTO API (PBKDF2 + AES-GCM 256-BIT) ----------
+    async function deriveKey(password, salt) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        'raw',
+        enc.encode(password),
+        { name: 'PBKDF2' },
+        false,
+        ['deriveKey']
+      );
+      return crypto.subtle.deriveKey(
+        {
+          name: 'PBKDF2',
+          salt: salt,
+          iterations: 150000,
+          hash: 'SHA-256'
+        },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptData(dataObj, password) {
+      const enc = new TextEncoder();
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(password, salt);
+      const ciphertext = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv: iv },
+        key,
+        enc.encode(JSON.stringify(dataObj))
+      );
+
+      return JSON.stringify({
+        v: 1,
+        salt: btoa(String.fromCharCode(...salt)),
+        iv: btoa(String.fromCharCode(...iv)),
+        data: btoa(String.fromCharCode(...new Uint8Array(ciphertext)))
+      });
+    }
+
+    async function decryptData(encryptedJsonStr, password) {
+      const payload = JSON.parse(encryptedJsonStr);
+      const salt = Uint8Array.from(atob(payload.salt), c => c.charCodeAt(0));
+      const iv = Uint8Array.from(atob(payload.iv), c => c.charCodeAt(0));
+      const ciphertext = Uint8Array.from(atob(payload.data), c => c.charCodeAt(0));
+
+      const key = await deriveKey(password, salt);
+      const decryptedBuf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: iv },
+        key,
+        ciphertext
+      );
+      const dec = new TextDecoder();
+      return JSON.parse(dec.decode(decryptedBuf));
+    }
+
+    async function persistVault() {
+      if (!masterPasswordCache) return;
+      const encrypted = await encryptData(vaultItems, masterPasswordCache);
+      localStorage.setItem(STORAGE_VAULT_KEY, encrypted);
+    }
+
+    // ---------- AUTH SUBMIT ----------
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const pass = document.getElementById('master-password').value;
+      const confirmPass = document.getElementById('confirm-password').value;
+      const errBox = document.getElementById('auth-error');
+      errBox.classList.add('hidden');
+
+      const existingEncrypted = localStorage.getItem(STORAGE_VAULT_KEY);
+
+      if (!existingEncrypted) {
+        // First time setup
+        if (pass !== confirmPass) {
+          errBox.textContent = t('mismatchErr');
+          errBox.classList.remove('hidden');
+          return;
+        }
+        masterPasswordCache = pass;
+        vaultItems = [];
+        await persistVault();
+        enterVault();
+      } else {
+        // Unlock existing vault
+        try {
+          const decryptedItems = await decryptData(existingEncrypted, pass);
+          masterPasswordCache = pass;
+          vaultItems = Array.isArray(decryptedItems) ? decryptedItems : [];
+          enterVault();
+        } catch (err) {
+          errBox.textContent = t('wrongPassErr');
+          errBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    function enterVault() {
+      document.getElementById('master-password').value = '';
+      document.getElementById('confirm-password').value = '';
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('vault-screen').classList.remove('hidden');
+      renderCategories();
+      renderVault();
+      lucide.createIcons();
+    }
+
+    function lockVault() {
+      masterPasswordCache = null;
+      vaultItems = [];
+      document.getElementById('vault-screen').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      // Return to welcome card or login card cleanly
+      document.getElementById('welcome-card').classList.add('hidden');
+      document.getElementById('login-card').classList.remove('hidden');
+      setupAuthMode();
+    }
+
+    // ---------- CATEGORIES & RENDERING ----------
+    const CATEGORIES = [
+      { id: 'All', key: 'catAll', icon: 'layers' },
+      { id: 'Social', key: 'catSocial', icon: 'share-2' },
+      { id: 'Banking', key: 'catBanking', icon: 'landmark' },
+      { id: 'Email', key: 'catEmail', icon: 'mail' },
+      { id: 'Work', key: 'catWork', icon: 'briefcase' },
+      { id: 'Shopping', key: 'catShopping', icon: 'shopping-bag' },
+      { id: 'Other', key: 'catOther', icon: 'key' }
+    ];
+
+    function renderCategories() {
+      const container = document.getElementById('category-filters');
+      if (!container) return;
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = selectedCategory === cat.id;
+        return `
+          <button onclick="selectCategory('${cat.id}')"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition cursor-pointer ${
+              active
+                ? 'bg-emerald-500 text-slate-950 font-semibold shadow-md shadow-emerald-500/20'
+                : 'bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700'
+            }">
+            <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
+            <span>${t(cat.key)}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectCategory(catId) {
+      selectedCategory = catId;
+      renderCategories();
+      renderVault();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function renderVault() {
+      const query = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+      const grid = document.getElementById('vault-grid');
+      const emptyState = document.getElementById('empty-state');
+      const countBadge = document.getElementById('item-count-badge');
+
+      countBadge.textContent = vaultItems.length;
+
+      const filtered = vaultItems.filter(item => {
+        const matchesCat = selectedCategory === 'All' || item.category === selectedCategory;
+        const matchesQuery = !query ||
+          (item.title && item.title.toLowerCase().includes(query)) ||
+          (item.username && item.username.toLowerCase().includes(query)) ||
+          (item.notes && item.notes.toLowerCase().includes(query));
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(item => {
+        const catObj = CATEGORIES.find(c => c.id === item.category) || CATEGORIES[6];
+        const safeTitle = escapeHtml(item.title);
+        const safeUser = escapeHtml(item.username);
+        const safeNotes = escapeHtml(item.notes);
+        const safeUrl = escapeHtml(item.url);
+
+        return `
+          <div class="bg-slate-900/90 border border-slate-800/90 hover:border-slate-700 rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition group">
+            <div>
+              <!-- Card Header -->
+              <div class="flex items-start justify-between gap-2 mb-3.5">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700/80 flex items-center justify-center text-emerald-400 shrink-0 font-bold text-base">
+                    ${safeTitle.charAt(0).toUpperCase()}
+                  </div>
+                  <div class="min-w-0">
+                    <h4 class="font-semibold text-white text-sm sm:text-base truncate">${safeTitle}</h4>
+                    <span class="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                      <i data-lucide="${catObj.icon}" class="w-3 h-3 text-emerald-400/80"></i>
+                      ${t(catObj.key)}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Edit / Delete Actions -->
+                <div class="flex items-center gap-1 shrink-0">
+                  ${safeUrl ? `
+                    <a href="${safeUrl.startsWith('http') ? safeUrl : 'https://' + safeUrl}" target="_blank" rel="noopener noreferrer"
+                      class="p-1.5 rounded-lg text-slate-400 hover:text-sky-400 hover:bg-slate-800 transition" title="Open URL">
+                      <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>` : ''}
+                  <button onclick="openEntryModal('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-800 transition cursor-pointer" title="Edit">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="deleteEntry('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition cursor-pointer" title="Delete">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Fields -->
+              <div class="space-y-2.5">
+                ${safeUser ? `
+                  <div class="bg-slate-950/90 border border-slate-800/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-[10px] uppercase tracking-wider text-slate-500">Username / ID</div>
+                      <div class="text-xs sm:text-sm text-slate-200 truncate">${safeUser}</div>
+                    </div>
+                    <button onclick="copyField('${item.id}', 'username')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-emerald-400 transition shrink-0 cursor-pointer" title="Copy Username">
+                      <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                ` : ''}
+
+                ${item.password ? `
+                  <div class="bg-slate-950/90 border border-slate-800/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-[10px] uppercase tracking-wider text-slate-500">Password / PIN</div>
+                      <div id="pwd-display-${item.id}" data-visible="false" class="text-xs sm:text-sm text-emerald-300 mono-secret truncate">••••••••••••</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="toggleCardSecret('${item.id}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition cursor-pointer" title="Show/Hide">
+                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button onclick="copyField('${item.id}', 'password')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-emerald-400 transition cursor-pointer" title="Copy Password">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                ` : ''}
+
+                ${safeNotes ? `
+                  <div class="bg-slate-950/60 border border-slate-800/60 rounded-xl px-3 py-2">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Notes</div>
+                    <p class="text-xs text-slate-300 whitespace-pre-line line-clamp-3">${safeNotes}</p>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // ---------- CARD ACTIONS ----------
+    function toggleCardSecret(id) {
+      const item = vaultItems.find(i => i.id === id);
+      const el = document.getElementById(`pwd-display-${id}`);
+      if (!item || !el) return;
+      const isVisible = el.getAttribute('data-visible') === 'true';
+      if (isVisible) {
+        el.textContent = '••••••••••••';
+        el.setAttribute('data-visible', 'false');
+      } else {
+        el.textContent = item.password;
+        el.setAttribute('data-visible', 'true');
+      }
+    }
+
+    async function copyField(id, field) {
+      const item = vaultItems.find(i => i.id === id);
+      if (!item || !item[field]) return;
+      await navigator.clipboard.writeText(item[field]);
+      showToast(t('copiedToast'));
+    }
+
+    async function deleteEntry(id) {
+      if (!confirm(t('confirmDelete'))) return;
+      vaultItems = vaultItems.filter(i => i.id !== id);
+      await persistVault();
+      renderVault();
+      showToast(t('deletedToast'));
+    }
+
+    // ---------- ADD / EDIT MODAL ----------
+    function openEntryModal(editId = null) {
+      const modal = document.getElementById('entry-modal');
+      const form = document.getElementById('entry-form');
+      form.reset();
+
+      if (editId) {
+        const item = vaultItems.find(i => i.id === editId);
+        if (!item) return;
+        document.getElementById('entry-modal-title').textContent = t('modalEditTitle');
+        document.getElementById('entry-id').value = item.id;
+        document.getElementById('entry-title').value = item.title || '';
+        document.getElementById('entry-category').value = item.category || 'Other';
+        document.getElementById('entry-username').value = item.username || '';
+        document.getElementById('entry-password').value = item.password || '';
+        document.getElementById('entry-url').value = item.url || '';
+        document.getElementById('entry-notes').value = item.notes || '';
+      } else {
+        document.getElementById('entry-modal-title').textContent = t('modalAddTitle');
+        document.getElementById('entry-id').value = '';
+      }
+
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeEntryModal() {
+      document.getElementById('entry-modal').classList.add('hidden');
+    }
+
+    async function saveEntry(e) {
+      e.preventDefault();
+      const id = document.getElementById('entry-id').value;
+      const entryData = {
+        id: id || crypto.randomUUID(),
+        title: document.getElementById('entry-title').value.trim(),
+        category: document.getElementById('entry-category').value,
+        username: document.getElementById('entry-username').value.trim(),
+        password: document.getElementById('entry-password').value,
+        url: document.getElementById('entry-url').value.trim(),
+        notes: document.getElementById('entry-notes').value.trim(),
+        updatedAt: Date.now()
+      };
+
+      if (id) {
+        const idx = vaultItems.findIndex(i => i.id === id);
+        if (idx !== -1) vaultItems[idx] = entryData;
+      } else {
+        vaultItems.unshift(entryData);
+      }
+
+      await persistVault();
+      closeEntryModal();
+      renderVault();
+      showToast(t('savedToast'));
+    }
+
+    // ---------- PASSWORD GENERATOR ----------
+    function createStrongPassword(len = 16, upper = true, lower = true, nums = true, syms = true) {
+      let chars = '';
+      if (upper) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      if (lower) chars += 'abcdefghijklmnopqrstuvwxyz';
+      if (nums) chars += '0123456789';
+      if (syms) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+      if (!chars) chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
+      const arr = new Uint32Array(len);
+      crypto.getRandomValues(arr);
+      let pwd = '';
+      for (let i = 0; i < len; i++) {
+        pwd += chars[arr[i] % chars.length];
+      }
+      return pwd;
+    }
+
+    function fillGeneratedPassword() {
+      const input = document.getElementById('entry-password');
+      input.value = createStrongPassword(16, true, true, true, true);
+      input.type = 'text';
+    }
+
+    function openGenModal() {
+      document.getElementById('gen-modal').classList.remove('hidden');
+      generateNewPassword();
+      lucide.createIcons();
+    }
+
+    function closeGenModal() {
+      document.getElementById('gen-modal').classList.add('hidden');
+    }
+
+    function generateNewPassword() {
+      const len = parseInt(document.getElementById('gen-length').value, 10);
+      document.getElementById('gen-len-val').textContent = len;
+      const upper = document.getElementById('gen-upper').checked;
+      const lower = document.getElementById('gen-lower').checked;
+      const nums = document.getElementById('gen-numbers').checked;
+      const syms = document.getElementById('gen-symbols').checked;
+      document.getElementById('gen-output').textContent = createStrongPassword(len, upper, lower, nums, syms);
+    }
+
+    async function copyGenerated() {
+      const pwd = document.getElementById('gen-output').textContent;
+      if (!pwd) return;
+      await navigator.clipboard.writeText(pwd);
+      showToast(t('copiedToast'));
+    }
+
+    // ---------- BACKUP & RESTORE ----------
+    function exportBackup() {
+      const encrypted = localStorage.getItem(STORAGE_VAULT_KEY);
+      if (!encrypted) return;
+      const blob = new Blob([encrypted], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `SecureVault-Backup-${dateStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(t('backupExported'));
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const content = e.target.result;
+          const parsed = JSON.parse(content);
+          if (!parsed.salt || !parsed.iv || !parsed.data) {
+            throw new Error('Invalid backup format');
+          }
+          localStorage.setItem(STORAGE_VAULT_KEY, content);
+          showToast(t('backupRestored'));
+          // If currently unlocked, prompt re-unlock so master password decrypts restored file
+          lockVault();
+        } catch (err) {
+          alert('Invalid encrypted backup file.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ---------- UI HELPERS ----------
+    function toggleInputVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2400);
+    }
+
+    // ---------- INIT ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTranslations();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
