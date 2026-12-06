@@ -1,0 +1,24 @@
+{
+  "name": "SecureVault - Personal Password Manager",
+  "short_name": "SecureVault",
+  "description": "AES-256 Encrypted Offline Personal Password Manager",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23090d16'/%3E%3Crect x='24' y='24' width='464' height='464' rx='96' fill='%2310b981' fill-opacity='0.14' stroke='%2310b981' stroke-width='16'/%3E%3Cpath d='M256 108L140 160v96c0 82.8 49.5 160.2 116 188 66.5-27.8 116-105.2 116-188v-96L256 108zm-20 202l-52-52 22.6-22.6L236 264.8l69.4-69.4L328 218l-92 92z' fill='%2310b981'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23090d16'/%3E%3Crect x='24' y='24' width='464' height='464' rx='96' fill='%2310b981' fill-opacity='0.14' stroke='%2310b981' stroke-width='16'/%3E%3Cpath d='M256 108L140 160v96c0 82.8 49.5 160.2 116 188 66.5-27.8 116-105.2 116-188v-96L256 108zm-20 202l-52-52 22.6-22.6L236 264.8l69.4-69.4L328 218l-92 92z' fill='%2310b981'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
